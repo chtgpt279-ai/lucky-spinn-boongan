@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucky Spinn Boongan</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b0b12;
+      color: white;
+      text-align: center;
+    }
+
+    .header {
+      padding: 20px;
+      background: #151522;
+      border-bottom: 2px solid #292943;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #aaa;
+      margin-top: 8px;
+    }
+
+    .balance {
+      display: inline-block;
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #242438;
+      border-radius: 20px;
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .game {
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    .slot {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 25px 0;
+    }
+
+    .reel {
+      width: 95px;
+      height: 95px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: white;
+      color: #111;
+      border-radius: 15px;
+      font-size: 48px;
+      box-shadow: 0 5px 20px rgba(0,0,0,.4);
+    }
+
+    .controls {
+      background: #151522;
+      padding: 20px;
+      border-radius: 15px;
+    }
+
+    input {
+      width: 120px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 14px 35px;
+      border: none;
+      border-radius: 10px;
+      background: #ffb000;
+      color: #111;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ffd000;
+    }
+
+    button:disabled {
+      background: #555;
+      color: #aaa;
+      cursor: not-allowed;
+    }
+
+    #result {
+      min-height: 30px;
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .info {
+      margin-top: 25px;
+      color: #999;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>🎰 Lucky Spinn Boongan</h1>
+    <div class="subtitle">Game simulasi koin virtual</div>
+    <div class="balance">
+      🪙 Koin: <span id="balance">1000</span>
+    </div>
+  </div>
+
+  <div class="game">
+
+    <div class="slot">
+      <div class="reel" id="reel1">🍒</div>
+      <div class="reel" id="reel2">🍋</div>
+      <div class="reel" id="reel3">⭐</div>
+    </div>
+
+    <div class="controls">
+      <p>Jumlah koin per putaran</p>
+
+      <input
+        type="number"
+        id="bet"
+        value="10"
+        min="1"
+        max="100"
+      >
+
+      <br>
+
+      <button id="spinButton" onclick="spin()">
+        🎰 PUTAR
+      </button>
+
+      <div id="result"></div>
+    </div>
+
+    <div class="info">
+      ⚠️ Ini hanya permainan simulasi.
+      Koin tidak memiliki nilai uang dan tidak dapat ditarik.
+    </div>
+
+  </div>
+
+  <script>
+    let balance = 1000;
+
+    const symbols = [
+      "🍒",
+      "🍋",
+      "🍊",
+      "🍇",
+      "🔔",
+      "⭐",
+      "💎"
+    ];
+
+    function randomSymbol() {
+      return symbols[Math.floor(Math.random() * symbols.length)];
+    }
+
+    function spin() {
+
+      const betInput = document.getElementById("bet");
+      const bet = Number(betInput.value);
+
+      if (bet <= 0) {
+        document.getElementById("result").textContent =
+          "Masukkan jumlah koin yang benar.";
+        return;
+      }
+
+      if (bet > balance) {
+        document.getElementById("result").textContent =
+          "Koin kamu tidak cukup.";
+        return;
+      }
+
+      balance -= bet;
+      updateBalance();
+
+      const button = document.getElementById("spinButton");
+      button.disabled = true;
+
+      document.getElementById("result").textContent =
+        "Memutar... 🎰";
+
+      let count = 0;
+
+      const animation = setInterval(() => {
+
+        document.getElementById("reel1").textContent = randomSymbol();
+        document.getElementById("reel2").textContent = randomSymbol();
+        document.getElementById("reel3").textContent = randomSymbol();
+
+        count++;
+
+        if (count >= 15) {
+
+          clearInterval(animation);
+
+          const a = randomSymbol();
+          const b = randomSymbol();
+          const c = randomSymbol();
+
+          document.getElementById("reel1").textContent = a;
+          document.getElementById("reel2").textContent = b;
+          document.getElementById("reel3").textContent = c;
+
+          let reward = 0;
+
+          if (a === b && b === c) {
+            reward = bet * 10;
+            document.getElementById("result").textContent =
+              "🎉 JACKPOT! +" + reward + " koin!";
+          }
+
+          else if (a === b || b === c || a === c) {
+            reward = bet * 2;
+            document.getElementById("result").textContent =
+              "✨ Menang! +" + reward + " koin!";
+          }
+
+          else {
+            document.getElementById("result").textContent =
+              "😅 Belum beruntung.";
+          }
+
+          balance += reward;
+          updateBalance();
+
+          button.disabled = false;
+        }
+
+      }, 100);
+
+    }
+
+    function updateBalance() {
+      document.getElementById("balance").textContent = balance;
+    }
+  </script>
+
+</body>
+  </html>
